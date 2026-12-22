@@ -224,3 +224,5 @@ __marimo__/
 esp32/wifi_config.py
 data/*.csv
 data/*.json
+src/mqtt_config.py
+~$*

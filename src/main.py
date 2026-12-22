@@ -5,12 +5,13 @@ import paho.mqtt.client as mqtt
 
 import stats
 import storage
+import mqtt_config
 
-BROKER_HOST = "localhost"
-BROKER_PORT = 1883
-TOPIC_SENSOR = "home/bathroom/sensor"
-TOPIC_FAN = "home/bathroom/fan"
-TOPIC_ALERT = "home/bathroom/alert"
+BROKER_HOST = mqtt_config.BROKER_HOST
+BROKER_PORT = mqtt_config.BROKER_PORT
+TOPIC_SENSOR = "D1546674/aita/esp32/bathroom/sensor"
+TOPIC_FAN = "D1546674/aita/esp32/bathroom/fan"
+TOPIC_ALERT = "D1546674/aita/esp32/bathroom/alert"
 
 
 def on_connect(client, userdata, flags, reason_code, properties):
@@ -52,9 +53,10 @@ def on_message(client, userdata, msg):
 
 def listen():
     """連上 Broker 並持續接收資料，按 Ctrl+C 停止。"""
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="pc-logger")
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="pc_D1546674_logger")
     client.on_connect = on_connect
     client.on_message = on_message
+    client.username_pw_set(mqtt_config.BROKER_USER, mqtt_config.BROKER_PASSWORD)
     try:
         client.connect(BROKER_HOST, BROKER_PORT, keepalive=60)
     except OSError as error:
