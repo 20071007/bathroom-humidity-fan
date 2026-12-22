@@ -16,15 +16,15 @@ HUMID_ON = 90
 HUMID_WARN = 85
 HUMID_OFF = 80
 LIGHT_ON_THRESHOLD = 2500   # 光敏電阻讀值大於此視為「燈亮」
-FAN_MAX_SECONDS = 3600   # 連續運轉上限（秒），展示時可暫時改成 60
+FAN_MAX_SECONDS = 3600  # 連續運轉上限（秒），展示時可暫時改成 60
 SENSOR_FAIL_LIMIT = 3    # 連續讀不到幾次視為感測器故障
 SAMPLE_INTERVAL = 2      # 每幾秒量一次（DHT11 至少 2 秒）
 PUBLISH_INTERVAL = 10    # 每幾秒發佈一次感測資料
 RECONNECT_SECONDS = 30   # 斷線後每幾秒重連一次
 
-TOPIC_SENSOR = b"home/bathroom/sensor"
-TOPIC_FAN = b"home/bathroom/fan"
-TOPIC_ALERT = b"home/bathroom/alert"
+TOPIC_SENSOR = b"D1546674/aita/esp32/bathroom/sensor"
+TOPIC_FAN = b"D1546674/aita/esp32/bathroom/fan"
+TOPIC_ALERT = b"D1546674/aita/esp32/bathroom/alert"
 
 GREEN_FULL = 65535       # 綠燈全亮
 GREEN_YELLOW = 6553      # 約 10%，混紅光呈現黃色
@@ -113,7 +113,13 @@ def connect_wifi(timeout=15):
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
     if not wlan.isconnected():
-        wlan.connect(wifi_config.SSID, wifi_config.PASSWORD)
+        try:
+            # 先結束上一次尚未完成的連線嘗試，避免 Wifi Internal State Error
+            wlan.disconnect()
+            wlan.connect(wifi_config.SSID, wifi_config.PASSWORD)
+        except OSError:
+            # Wi-Fi 狀態異常時視為連線失敗，交給主迴圈稍後重試，程式不中止
+            return False
         for _ in range(timeout):
             if wlan.isconnected():
                 break
@@ -124,8 +130,10 @@ def connect_wifi(timeout=15):
 def connect_broker():
     """連接 MQTT Broker。成功回傳 MQTTClient，失敗回傳 None。"""
     try:
-        c = MQTTClient("esp32-bathroom", wifi_config.BROKER_IP,
-                       port=wifi_config.BROKER_PORT, keepalive=60)
+        c = MQTTClient("D1546674", wifi_config.BROKER_IP,
+               port=wifi_config.BROKER_PORT,
+               user=wifi_config.BROKER_USER,
+               password=wifi_config.BROKER_PASSWORD, keepalive=60)
         c.connect()
         return c
     except (OSError, MQTTException):
