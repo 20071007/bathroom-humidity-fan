@@ -2,7 +2,7 @@
 
 
 
-Topic 前綴：`home/bathroom`（階層式命名）。Broker 為本機 Mosquitto，埠 1883，Wi-Fi 區域網路內使用。
+Topic 前綴：`D1546674/aita/esp32/bathroom`（課堂 Broker 規定：第一段須等於 client_id、第二段為 `aita`；開發階段使用本機 Mosquitto，前綴為 `home/bathroom`）。Broker：課堂 Broker `mqtt.clearsky.idv.tw`，埠 1883，明文 MQTT。
 
 
 
@@ -10,11 +10,11 @@ Topic 前綴：`home/bathroom`（階層式命名）。Broker 為本機 Mosquitto
 
 |---|---|---|---|---|---|
 
-| `home/bathroom/sensor` | ESP32 發布，Python 與 Node-RED 訂閱 | `{"t":26,"h":72,"light":true}` | 0 | 否 | 每 10 秒回報溫度、濕度、浴室燈是否亮 |
+|`D1546674/aita/esp32/bathroom/sensor`| ESP32 發布，Python 與 Node-RED 訂閱 | `{"t":26,"h":72,"light":true}` | 0 | 否 | 每 10 秒回報溫度、濕度、浴室燈是否亮 |
 
-| `home/bathroom/fan` | ESP32 發布，Python 與 Node-RED 訂閱 | `ON` 或 `OFF` | 1 | 是 | 抽風機（繼電器）狀態改變時才發布 |
+|`D1546674/aita/esp32/bathroom/fan`| ESP32 發布，Python 與 Node-RED 訂閱 | `ON` 或 `OFF` | 1 | 是 | 抽風機（繼電器）狀態改變時才發布 |
 
-| `home/bathroom/alert` | ESP32 發布，Python 與 Node-RED 訂閱 | `sensor\_fail`、`fan\_timeout` | 1 | 否 | 異常事件：感測器讀取失敗、抽風連續運轉過久 |
+|`D1546674/aita/esp32/bathroom/alert`| ESP32 發布，Python 與 Node-RED 訂閱 | `sensor\_fail`、`fan\_timeout` | 1 | 否 | 異常事件：感測器讀取失敗、抽風連續運轉過久 |
 
 
 

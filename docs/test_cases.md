@@ -18,3 +18,6 @@
 | 12 | 電腦端沒資料 | 刪除 `data/` 內的 CSV 後選統計 | 顯示提示，不當掉 | 通過 |
 | 13 | MQTT 發佈與訂閱 | 電腦端選 1 監聽 | 收到 sensor 並寫入 CSV | 通過 |
 | 14 | 儀表板更新 | 開 http://localhost:1880/ui | 儀表板即時更新 | 通過 |
+| 15 | 課堂 Broker 斷線與重連 | 關閉手機熱點約 2 分鐘後重新開啟 | 程式不當掉、持續讀取感測；熱點恢復後自動重連，儀表板出現新資料 | 通過 |
+
+**說明：** 測試 1～14 在開發電腦的本機 Mosquitto 上完成。改用課堂 Broker 後，重新驗證了資料流（ESP32 → Broker → Python／Node-RED）、連續運轉逾時關閉，以及第 15 項斷線重連。第 15 項測試中發現 Wi-Fi 重連時會因 `OSError: Wifi Internal State Error` 使程式中止，已在 `connect_wifi()` 加入重連前 `disconnect()` 與例外處理後修正。
