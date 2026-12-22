@@ -1,5 +1,7 @@
 # 浴室濕度自動抽風機
 
+GitHub：https://github.com/20071007/bathroom-humidity-fan
+
 用 ESP32 偵測浴室濕度，在濕度過高時自動開抽風機、降下來就自動關，取代不準又容易忘記的定時器。
 
 ## 1. 使用者故事
