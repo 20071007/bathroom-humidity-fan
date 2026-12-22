@@ -1,0 +1,382 @@
+[
+    {
+        "id": "bathflow",
+        "type": "tab",
+        "label": "浴室抽風機",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "in_sensor",
+        "type": "mqtt in",
+        "z": "bathflow",
+        "name": "",
+        "topic": "home/bathroom/sensor",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 140,
+        "wires": [
+            [
+                "ch_h",
+                "ch_t",
+                "ch_light"
+            ]
+        ]
+    },
+    {
+        "id": "ch_h",
+        "type": "change",
+        "z": "bathflow",
+        "name": "取濕度",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.h",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 350,
+        "y": 80,
+        "wires": [
+            [
+                "g_h",
+                "c_h"
+            ]
+        ]
+    },
+    {
+        "id": "ch_t",
+        "type": "change",
+        "z": "bathflow",
+        "name": "取溫度",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.t",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 350,
+        "y": 160,
+        "wires": [
+            [
+                "g_t"
+            ]
+        ]
+    },
+    {
+        "id": "ch_light",
+        "type": "change",
+        "z": "bathflow",
+        "name": "燈亮滅",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.light ? \"亮\" : \"滅\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 350,
+        "y": 240,
+        "wires": [
+            [
+                "t_light"
+            ]
+        ]
+    },
+    {
+        "id": "g_h",
+        "type": "ui_gauge",
+        "z": "bathflow",
+        "name": "",
+        "group": "ui_grp1",
+        "order": 1,
+        "width": 3,
+        "height": 3,
+        "gtype": "gage",
+        "title": "濕度",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "80",
+        "seg2": "90",
+        "className": "",
+        "x": 570,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "c_h",
+        "type": "ui_chart",
+        "z": "bathflow",
+        "name": "",
+        "group": "ui_grp1",
+        "order": 3,
+        "width": 6,
+        "height": 4,
+        "label": "濕度趨勢 (%)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "等待資料",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 570,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "g_t",
+        "type": "ui_gauge",
+        "z": "bathflow",
+        "name": "",
+        "group": "ui_grp1",
+        "order": 2,
+        "width": 3,
+        "height": 3,
+        "gtype": "gage",
+        "title": "溫度",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "28",
+        "seg2": "35",
+        "className": "",
+        "x": 570,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "t_light",
+        "type": "ui_text",
+        "z": "bathflow",
+        "group": "ui_grp1",
+        "order": 4,
+        "width": 3,
+        "height": 1,
+        "name": "",
+        "label": "浴室燈",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 570,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "in_fan",
+        "type": "mqtt in",
+        "z": "bathflow",
+        "name": "",
+        "topic": "home/bathroom/fan",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 340,
+        "wires": [
+            [
+                "t_fan"
+            ]
+        ]
+    },
+    {
+        "id": "t_fan",
+        "type": "ui_text",
+        "z": "bathflow",
+        "group": "ui_grp1",
+        "order": 5,
+        "width": 3,
+        "height": 1,
+        "name": "",
+        "label": "抽風機",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 570,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "in_alert",
+        "type": "mqtt in",
+        "z": "bathflow",
+        "name": "",
+        "topic": "home/bathroom/alert",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 440,
+        "wires": [
+            [
+                "f_alert"
+            ]
+        ]
+    },
+    {
+        "id": "f_alert",
+        "type": "function",
+        "z": "bathflow",
+        "name": "警報文字",
+        "func": "const names = {\n    fan_timeout: \"抽風機連續運轉過久，已強制關閉\",\n    sensor_fail: \"感測器讀不到資料\"\n};\nmsg.payload = names[msg.payload] || msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 440,
+        "wires": [
+            [
+                "toast1"
+            ]
+        ]
+    },
+    {
+        "id": "toast1",
+        "type": "ui_toast",
+        "z": "bathflow",
+        "position": "top right",
+        "displayTime": "8",
+        "highlight": "red",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "警報",
+        "name": "",
+        "x": 570,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "broker_local",
+        "type": "mqtt-broker",
+        "name": "bathroom-broker",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ui_grp1",
+        "type": "ui_group",
+        "name": "即時狀態",
+        "tab": "ui_tab1",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "ui_tab1",
+        "type": "ui_tab",
+        "name": "浴室抽風機",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "a8e3abb3b7a9499a",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
