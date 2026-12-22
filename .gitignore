@@ -222,3 +222,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 esp32/wifi_config.py
+data/*.csv
+data/*.json
