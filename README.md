@@ -56,7 +56,7 @@
 
 ![系統架構圖](docs/architecture.png)
 
-資料流：感測器 → ESP32（讀取、判斷、控制）→ Wi-Fi → MQTT Broker（Mosquitto，跑在電腦上）→ 電腦端 Python（存 CSV、統計）與 Node-RED（儀表板）。
+資料流：感測器 → ESP32（讀取、判斷、控制）→ Wi-Fi → MQTT Broker（課堂提供的 mqtt.clearsky.idv.tw；開發測試時為本機 Mosquitto）→ 電腦端 Python（存 CSV、統計）與 Node-RED（儀表板）。
 
 **重要設計：抽風機的開關由 ESP32 在本地判斷，不依賴網路。** Wi-Fi 或 Broker 斷線時控制照常運作。
 
@@ -79,9 +79,11 @@
 
 | Topic | 方向 | Payload | QoS | Retain | 頻率 |
 |---|---|---|---|---|---|
-| `home/bathroom/sensor` | ESP32 → Broker | `{"t":23,"h":69,"light":false}` | 0 | 否 | 每 10 秒 |
-| `home/bathroom/fan` | ESP32 → Broker | `ON` / `OFF` | 1 | 是 | 狀態改變時 |
-| `home/bathroom/alert` | ESP32 → Broker | `sensor_fail` / `fan_timeout` | 1 | 否 | 事件發生時 |
+|`D1546674/aita/esp32/bathroom/sensor`| ESP32 → Broker | `{"t":23,"h":69,"light":false}` | 0 | 否 | 每 10 秒 |
+|`D1546674/aita/esp32/bathroom/fan`| ESP32 → Broker | `ON` / `OFF` | 1 | 是 | 狀態改變時 |
+|`D1546674/aita/esp32/bathroom/alert`| ESP32 → Broker | `sensor_fail` / `fan_timeout` | 1 | 否 | 事件發生時 |
+
+課堂 Broker 規定：Topic 第一段須等於 client_id、第二段為 aita，因此板子 client_id 為 D1546674；不符合規則的發佈會被 Broker 悄悄丟棄。（開發版 Topic 為 home/bathroom/...。）
 
 訂閱者：電腦端 Python（三個 Topic 都訂閱）、Node-RED（三個 Topic 都訂閱）。
 
@@ -116,9 +118,10 @@
 
 ### ESP32 端
 
-1. 複製 `esp32/wifi_config.example.py` 為 `wifi_config.py`，填入自己的 Wi-Fi 名稱、密碼，以及電腦的 IPv4 位址（`BROKER_IP`）。`wifi_config.py` 已列入 `.gitignore`，**不會上傳**。
-2. 用 Thonny 把 `esp32/main.py` 與 `wifi_config.py` 存到 ESP32。
-3. 執行 `main.py`。
+1.複製 esp32/wifi_config.example.py 為 wifi_config.py，填入自己的 Wi-Fi 名稱與密碼，以及課堂 Broker 的網域、port、帳號與密碼（BROKER_IP、BROKER_PORT、BROKER_USER、BROKER_PASSWORD）。wifi_config.py 已列入 .gitignore，不會上傳。
+2.複製 src/mqtt_config.example.py 為 src/mqtt_config.py，填入同一組 Broker 資訊（同樣已列入 .gitignore）。
+3. 用 Thonny 把 `esp32/main.py` 與 `wifi_config.py` 存到 ESP32。
+4. 執行 `main.py`。
 
 ### 電腦端
 
@@ -137,14 +140,22 @@ uv run src/main.py
 
 ## 6. 已知問題與未來改進
 
+### 影片與繳交版本的差異
+
+介紹影片錄製時，Broker 使用開發電腦上的 Mosquitto（Topic 為 `home/bathroom/...`，
+斷線測試以停止本機 Mosquitto 服務示範）。繳交版本改為連線課堂提供的 Broker，
+Topic 與 client_id 依該 Broker 規則調整為 `D1546674/aita/esp32/bathroom/...`。
+感測、控制邏輯、失效處理與儀表板功能沒有變動。
+
 **已知問題：**
 - DHT11 只回傳整數，濕度誤差約 ±5%；溫度變化慢、誤差大，所以只用於監看與記錄，不參與控制。
 - 門檻是固定值，梅雨季或夏天基準濕度高時可能誤判。
 - 連續運轉超過上限被強制關閉後，濕度沒降到關閉門檻前不會自動重開。
 - 浴室燈忘了關時，只會讓開風扇的門檻低 5%，不會讓風扇自己開。
-- 手機熱點每次重連，電腦的 IP 可能改變，需要同步更新 `BROKER_IP`。
-- Broker 沒有加密與帳密，僅適合區域網路測試。
-- 電腦上的防毒軟體可能擋住 ESP32 連進 Mosquitto（開發時遇到過）。
+- （僅使用本機 Mosquitto 時）手機熱點每次重連，電腦的 IP 可能改變，需要同步更新 `BROKER_IP`。
+- 課堂 Broker 為明文 MQTT（無 TLS），帳密為課堂共用，僅適合課程用途。
+- （使用本機 Mosquitto 時）電腦上的防毒軟體可能擋住 ESP32 連進 Mosquitto（開發時遇到過）。
+- 課堂 Broker 上同一個 client_id 同時只能有一個連線，重複使用會互相踢線；發佈的 Topic 不符合 Broker 規則時會被悄悄丟棄。
 - ESP32 沒有即時時鐘，時間戳記由電腦端接收時產生。
 - 只控制抽風換氣，沒有暖風乾燥功能；實際安裝抽風機需處理市電，應由合格人員施作。
 
